@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Guriz - Servidor Discord</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset e configurações gerais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        /* Variáveis de cores */
+        :root {
+            --primary-blue: #3498db;
+            --secondary-blue: #2980b9;
+            --dark-blue: #1a1a2e;
+            --accent-blue: #1e90ff;
+            --light-blue: #87ceeb;
+        }
+        
+        /* Header e navegação */
+        header {
+            background-color: rgba(26, 26, 46, 0.9);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            padding: 15px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 30px;
+        }
+        
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary-blue);
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--primary-blue);
+            transition: width 0.3s;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        /* Seções */
+        section {
+            padding: 100px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: radial-gradient(circle at center, rgba(52, 152, 219, 0.2) 0%, rgba(26, 26, 46, 0) 70%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"><polygon fill="%231a1a2e" points="0,0 1000,0 1000,1000 0,1000"/><path fill="%233498db" d="M0,500 C250,400 750,600 1000,500 L1000,1000 L0,1000 Z" opacity="0.1"/></svg>');
+            background-size: cover;
+            z-index: -1;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, var(--primary-blue), var(--light-blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(52, 152, 219, 0.8), 0 0 30px rgba(52, 152, 219, 0.6);
+            }
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(45deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.6);
+        }
+        
+        /* História Section */
+        .history {
+            background-color: rgba(26, 26, 46, 0.7);
+            position: relative;
+        }
+        
+        .history h2 {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            color: var(--primary-blue);
+        }
+        
+        .history-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        .history-text {
+            flex: 1;
+            min-width: 300px;
+            text-align: left;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .history-text p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+        
+        .history-image {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+        
+        .discord-icon {
+            font-size: 10rem;
+            color: var(--primary-blue);
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+        
+        /* Equipe Section */
+        .team {
+            background: radial-gradient(circle at top right, rgba(52, 152, 219, 0.1) 0%, rgba(26, 26, 46, 0) 70%);
+        }
+        
+        .team h2 {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            color: var(--primary-blue);
+        }
+        
+        .team-members {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .member {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            width: 250px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .member:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .member-icon {
+            font-size: 3rem;
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+        }
+        
+        .member h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .member p {
+            color: var(--light-blue);
+            font-weight: 500;
+        }
+        
+        /* Join Section */
+        .join {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(22, 33, 62, 0.9) 100%);
+            position: relative;
+        }
+        
+        .join h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-blue);
+        }
+        
+        .join p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin-bottom: 30px;
+        }
+        
+        .discord-widget {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .discord-logo {
+            font-size: 4rem;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+        }
+        
+        .discord-widget h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+        
+        .discord-widget p {
+            margin-bottom: 20px;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--dark-blue);
+            padding: 30px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            margin-bottom: 20px;
+        }
+        
+        .footer-links li {
+            margin: 0 15px;
+        }
+        
+        .footer-links a {
+            color: var(--light-blue);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: var(--primary-blue);
+        }
+        
+        .copyright {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+        
+        /* Efeitos de partículas */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            background-color: var(--primary-blue);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float-particle 15s infinite linear;
+        }
+        
+        @keyframes float-particle {
+            0% {
+                transform: translateY(0) translateX(0);
+            }
+            100% {
+                transform: translateY(-1000px) translateX(100px);
+            }
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .history h2, .team h2, .join h2 {
+                font-size: 2rem;
+            }
+            
+            .history-content {
+                flex-direction: column;
+            }
+            
+            .team-members {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header e Navegação -->
+    <header>
+        <nav>
+            <div class="logo">
+                <i class="fab fa-discord"></i>
+                The Guriz
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Início</a></li>
+                <li><a href="#history">História</a></li>
+                <li><a href="#team">Equipe</a></li>
+                <li><a href="#join">Entrar</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="particles" id="particles"></div>
+        <div class="container">
+            <h1>Bem-vindo ao The Guriz</h1>
+            <p>O novo lar para a comunidade do Toca dos Friends! Quando o servidor original caiu, nós nos unimos para criar algo ainda melhor. Junte-se a nós e faça parte dessa nova jornada!</p>
+            <a href="#join" class="cta-button">Entrar no Servidor</a>
+        </div>
+    </section>
+
+    <!-- História Section -->
+    <section id="history" class="history">
+        <div class="container">
+            <h2>Nossa História</h2>
+            <div class="history-content">
+                <div class="history-text">
+                    <p>Tudo começou no servidor "Toca dos Friends", um lugar incrível onde fizemos grandes amizades e nos divertimos muito. Infelizmente, o servidor original caiu, deixando toda a comunidade sem um lar.</p>
+                    <p>Foi então que decidimos não deixar essa comunidade morrer. Reunimos os amigos mais dedicados e criamos o The Guriz, um servidor feito com carinho para continuar a diversão que tínhamos no Toca dos Friends.</p>
+                    <p>Nosso objetivo é não apenas reconstruir, mas melhorar. Queremos oferecer o dobro da diversão, com mais atividades, eventos e uma comunidade ainda mais unida. Aqui, todos são bem-vindos e têm voz.</p>
+                    <p>Junte-se a nós nessa nova fase e ajude a construir o servidor mais divertido do Discord!</p>
+                </div>
+                <div class="history-image">
+                    <i class="fab fa-discord discord-icon"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Equipe Section -->
+    <section id="team" class="team">
+        <div class="container">
+            <h2>Nossa Equipe</h2>
+            <p>Conheça as pessoas que estão reconstruindo essa comunidade incrível</p>
+            <div class="team-members">
+                <div class="member">
+                    <i class="fas fa-crown member-icon"></i>
+                    <h3>Leo</h3>
+                    <p>Fundador</p>
+                </div>
+                <div class="member">
+                    <i class="fas fa-gem member-icon"></i>
+                    <h3>Sofia</h3>
+                    <p>Sub-dona</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Join Section -->
+    <section id="join" class="join">
+        <div class="container">
+            <h2>Junte-se a Nós</h2>
+            <p>Entre no nosso servidor Discord e faça parte da nova comunidade The Guriz</p>
+            <div class="discord-widget">
+                <i class="fab fa-discord discord-logo"></i>
+                <h3>The Guriz</h3>
+                <p>Clique no botão abaixo para receber o convite e entrar no nosso servidor</p>
+                <a href="https://discord.gg/uQzuJ3keWJ" class="cta-button" target="_blank">Entrar no Discord</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <ul class="footer-links">
+                <li><a href="#home">Início</a></li>
+                <li><a href="#history">História</a></li>
+                <li><a href="#team">Equipe</a></li>
+                <li><a href="#join">Entrar</a></li>
+            </ul>
+            <p class="copyright">© 2023 The Guriz - Todos os direitos reservados</p>
+        </div>
+    </footer>
+
+    <script>
+        // Criar partículas animadas
+        document.addEventListener('DOMContentLoaded', function() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Tamanho aleatório
+                const size = Math.random() * 20 + 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Posição aleatória
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                // Atraso de animação aleatório
+                particle.style.animationDelay = `${Math.random() * 15}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+            
+            // Suavizar rolagem para âncoras
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
